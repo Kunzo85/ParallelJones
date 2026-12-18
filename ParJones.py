@@ -657,7 +657,7 @@ def jones_execution(num_projj, input_knot, closed, parallel):
         pass
     # Final Jones polynomial of the input curves
     jones_final= Zpoly
-    print('Jones polynomial : ', jones_final)
+    return jones_final
 
 
 
@@ -670,24 +670,25 @@ def str_to_np_array(s):
     except Exception as e:
         raise argparse.ArgumentTypeError(f"Invalid array format: {e}")
 
-parser = argparse.ArgumentParser(description="Run jones_execution with command-line arguments.")
+def main():
+    parser = argparse.ArgumentParser(description="Run jones_execution with command-line arguments.")
+    parser.add_argument("num_projj", type=int, help="Number of projections")
+    parser.add_argument("input_knot", type=str, help="Input knot as a string (e.g., '[[[1, 0, 0],[4, 0, 0],...]]')")
+    parser.add_argument("closed", type=int, choices=[0, 1], help="1 if knot is closed, 0 if open")
+    parser.add_argument("parallel", type=int, choices=[0, 1], help="1 for parallel execution, 0 for serial execution")
 
-parser.add_argument("num_projj", type=int, help="Number of projections")
-parser.add_argument("input_knot", type=str, help="Input knot as a string (e.g., '[[[1, 0, 0],[4, 0, 0],...]]')")
-parser.add_argument("closed", type=int, choices=[0, 1], help="1 if knot is closed, 0 if open")
-parser.add_argument("parallel", type=int, choices=[0, 1], help="1 for parallel execution, 0 if open")
+    args = parser.parse_args()
 
-args = parser.parse_args()
+    # Convert input_knot from string to NumPy array
+    input_knot_array = str_to_np_array(args.input_knot)
 
-# Convert input_knot from string to NumPy array
-input_knot_array = str_to_np_array(args.input_knot)
+    # Convert closed and parallel to bool
+    closed_bool = bool(args.closed)
+    parallel_bool = bool(args.parallel)
 
-# Convert closed and parallel to bool
-closed_bool = bool(args.closed)
-parallel_bool = bool(args.parallel)
+    result = jones_execution(args.num_projj, input_knot_array, closed_bool, parallel_bool)
+    print('Jones polynomial : ', result)
 
-# Run the function
-result = jones_execution(args.num_projj, input_knot_array, closed_bool, parallel_bool)
 
-# Output the result
-print(result)
+if __name__ == '__main__':
+    main()

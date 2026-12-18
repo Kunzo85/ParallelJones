@@ -88,6 +88,55 @@ The output of  is a dictionary where the **keys** represent the powers of the va
 ```
 The above output implies that the Jones polynomial of the trefoil is $A^{-4}+A^{-12}-A^{-16}$.
 
+## Protein PDB input
+
+`pdb_to_parjones.py` is a preprocessing layer for protein structures in the
+legacy PDB format. It reads one C-alpha (`CA`) atom per residue and keeps the
+PDB parsing separate from the Jones-polynomial algorithm.
+
+Download a structure from RCSB PDB, for example:
+
+```bash
+mkdir -p examples/pdb
+curl -L https://files.rcsb.org/download/1C26.pdb -o examples/pdb/1C26.pdb
+```
+
+Inspect the available models, chains, and residue ranges:
+
+```bash
+python pdb_to_parjones.py inspect examples/pdb/1C26.pdb
+```
+
+Print residues 334--354 of chain A in the nested coordinate format accepted
+by `ParJones.py`:
+
+```bash
+python pdb_to_parjones.py coords examples/pdb/1C26.pdb \
+  --chain A --start 334 --end 354
+```
+
+Calculate the open-curve Jones polynomial directly from that selection:
+
+```bash
+python pdb_to_parjones.py jones examples/pdb/1C26.pdb \
+  --chain A --start 334 --end 354 --projections 10
+```
+
+For a persistent-Jones facet, `--facet` selects residue segments after cutting
+the selected C-alpha chain at the midpoints between adjacent C-alpha atoms.
+Adjacent selected segments are joined; non-adjacent segments become distinct
+open-curve components:
+
+```bash
+python pdb_to_parjones.py jones examples/pdb/1C26.pdb \
+  --chain A --start 334 --end 354 --facet 334,335,338 \
+  --projections 10
+```
+
+Model 1 is selected by default. Use `--model`, for example with an NMR
+ensemble such as 2JOX, to make the choice explicit. Coordinates remain in the
+PDB unit of angstroms.
+
 
 ## License
 BSD 3-Clause "New" or "Revised" License
@@ -98,6 +147,5 @@ All rights reserved.
 
 ## Contributors
 Kasturi Barkataki and Eleni Panagiotou
-
 
 
